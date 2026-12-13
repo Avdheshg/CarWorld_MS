@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: carworld_catalog
+      POSTGRES_USER: carworld
+      POSTGRES_PASSWORD: carworld
+    ports:
+      - "5432:5432"
+    volumes:
+      - catalog-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  catalog-postgres-data:

@@ -1,0 +1,711 @@
+{
+  "info": {
+    "name": "CarWorld Catalog Service",
+    "description": "Postman requests for catalog listing, details, filters, sorting, pagination, and validation/error responses. Start PostgreSQL and the Spring Boot service before running this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "List new vehicles (defaults)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List used vehicles (defaults)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/used",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get new vehicle by name",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new/baleno",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().name).to.eql('baleno');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get used vehicle by name",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/used/vitara-brezza",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().name).to.eql('vitara-brezza');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter brand case-insensitively",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?brand=hYunDAi",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');",
+              "pm.expect(pm.response.json().items.length).to.be.above(0);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter by body type and fuel type",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?bodyType=suv&fuelType=Petrol",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter using price range",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?minPrice=5.9&maxPrice=6.5",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter using mileage range",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?minMileage=20&maxMileage=24",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by price ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?sort=price",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by mileage ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?sort=mileage",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by rating ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?sort=rating",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by engine ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?sort=engine",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by seatingCapacity ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?sort=seatingCapacity",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by travel ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/used?sort=travel",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by emi ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/used?sort=emi",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by name ascending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?sort=name",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sort by price descending",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?sort=-price",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagination page 1, size 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?page=1&size=2",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');",
+              "const result = pm.response.json(); pm.expect(result.page).to.eql(1); pm.expect(result.size).to.eql(2); pm.expect(result.items.length).to.be.at.most(2);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagination page 2, size 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?page=2&size=2",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');",
+              "const result = pm.response.json(); pm.expect(result.page).to.eql(2); pm.expect(result.size).to.eql(2); pm.expect(result.items.length).to.be.at.most(2);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No matches returns empty page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?brand=NoSuchBrand",
+        "description": "Expected HTTP 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "pm.expect(body).to.have.property('items').that.is.an('array');",
+              "pm.expect(body).to.have.property('page');",
+              "pm.expect(body).to.have.property('size');",
+              "pm.expect(body).to.have.property('totalItems');",
+              "pm.expect(body).to.have.property('totalPages');",
+              "const result = pm.response.json(); pm.expect(result.items).to.have.length(0); pm.expect(result.totalItems).to.eql(0);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject unsupported condition",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/other",
+        "description": "Expected HTTP 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(400);",
+              "pm.expect(pm.response.json().status).to.eql('bad_request');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject page zero",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?page=0",
+        "description": "Expected HTTP 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(400);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject size zero",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?size=0",
+        "description": "Expected HTTP 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(400);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject size above maximum",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?size=101",
+        "description": "Expected HTTP 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(400);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject non-numeric page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?page=abc",
+        "description": "Expected HTTP 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(400);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject non-numeric price filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new?minPrice=abc",
+        "description": "Expected HTTP 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(400);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing new vehicle returns 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new/not-a-real-car",
+        "description": "Expected HTTP 404."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(404);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing used vehicle returns 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/used/not-a-real-car",
+        "description": "Expected HTTP 404."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(404);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wrong condition for existing model returns 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/catalog/new/vitara-brezza",
+        "description": "Expected HTTP 404."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(404);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
