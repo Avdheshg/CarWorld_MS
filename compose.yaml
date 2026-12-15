@@ -21,6 +21,17 @@ services:
     volumes:
       - identity-postgres-data:/var/lib/postgresql/data
 
+  order-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: carworld_orders
+      POSTGRES_USER: carworld_orders
+      POSTGRES_PASSWORD: carworld_orders_local
+    ports:
+      - "5434:5432"
+    volumes:
+      - order-postgres-data:/var/lib/postgresql/data
+
   mailpit:
     image: axllent/mailpit:latest
     ports:
@@ -30,3 +41,4 @@ services:
 volumes:
   catalog-postgres-data:
   identity-postgres-data:
+  order-postgres-data:

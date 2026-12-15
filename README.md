@@ -13,6 +13,21 @@ mvn spring-boot:run
 
 The service listens on port `8081`. On startup it creates the table and inserts the catalog seed entries. Connection settings can be overridden with `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `SERVER_PORT`.
 
+## Order Service
+
+The independent Spring Boot Order Service lives in `order-service/` and listens on port `8083`. Start its database with `docker compose up -d order-postgres`, then run `cd order-service && mvn spring-boot:run`. It uses a separate PostgreSQL database on port `5434`; set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` to override these defaults.
+
+The service validates Identity JWTs using the same `IDENTITY_JWT_SECRET` and `IDENTITY_JWT_ISSUER` settings as Catalog and Identity. On order creation it looks up the vehicle through Catalog (`CATALOG_BASE_URL`, default `http://localhost:8081`) and records the vehicle ID and catalog price. The price is retained as the agreed order amount, even if the catalog price changes later. Further vehicle details can be fetched from Catalog using the vehicle ID. The service does not create payment sessions; payment is owned by the separate Payment Service.
+
+Order endpoints (all require `Authorization: Bearer <access-token>`):
+
+- `POST /api/v1/orders` with `{ "condition": "new", "vehicleName": "kona" }` creates an order in `PENDING_PAYMENT`.
+- `GET /api/v1/orders` lists the signed-in user's orders.
+- `GET /api/v1/orders/{id}` retrieves one of the signed-in user's orders.
+- `PATCH /api/v1/orders/{id}/cancel` cancels an order awaiting payment.
+
+Prices retain the Catalog Service's CarWorld unit (lakhs); the Payment Service must agree on conversion and currency handling when it charges an order.
+
 ## Identity integration
 
 Every Catalog endpoint requires a valid JWT in the `Authorization: Bearer <token>` header. The service validates the token signature and issuer locally; it does not call the Identity Service on each catalog request.
