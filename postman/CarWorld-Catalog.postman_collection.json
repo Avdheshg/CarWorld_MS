@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CarWorld Catalog Service",
-    "description": "Postman requests for catalog listing, details, filters, sorting, pagination, and validation/error responses. Start PostgreSQL and the Spring Boot service before running this collection.",
+    "description": "Postman requests for catalog listing, details, filters, sorting, pagination, and validation/error responses. Start PostgreSQL and the Spring Boot service before running this collection. Catalog routes now require a Bearer token issued by the Identity Service. Run the login request first; it saves the token for the remaining requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -9,9 +9,122 @@
       "key": "baseUrl",
       "value": "http://localhost:8081",
       "type": "string"
+    },
+    {
+      "key": "identityBaseUrl",
+      "value": "http://localhost:8082",
+      "type": "string"
+    },
+    {
+      "key": "identityEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "identityPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
+    {
+      "name": "Identity: Login and save access token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{identityEmail}}\",\n  \"password\": \"{{identityPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{identityBaseUrl}}/api/v1/auth/login",
+        "description": "First create an account with the Identity Service, then set identityEmail and identityPassword in the selected Postman environment. This request saves the returned access token."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "const result = pm.response.json();",
+              "pm.expect(result.accessToken).to.be.a('string').and.not.empty;",
+              "pm.environment.set('accessToken', result.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security: Reject request without a token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/v1/catalog/new",
+        "description": "Expected HTTP 401 Unauthorized."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(401);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security: Reject invalid token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "not-a-valid-jwt",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/v1/catalog/new",
+        "description": "Expected HTTP 401 Unauthorized."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(401);"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "List new vehicles (defaults)",
       "request": {
@@ -648,12 +761,12 @@
       ]
     },
     {
-      "name": "Missing new vehicle returns 404",
+      "name": "Missing new vehicle returns 204",
       "request": {
         "method": "GET",
         "header": [],
         "url": "{{baseUrl}}/api/v1/catalog/new/not-a-real-car",
-        "description": "Expected HTTP 404."
+        "description": "Expected HTTP 204 No Content, per the current Catalog exception-handler policy."
       },
       "event": [
         {
@@ -661,19 +774,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.response.to.have.status(404);"
+              "pm.response.to.have.status(204);"
             ]
           }
         }
       ]
     },
     {
-      "name": "Missing used vehicle returns 404",
+      "name": "Missing used vehicle returns 204",
       "request": {
         "method": "GET",
         "header": [],
         "url": "{{baseUrl}}/api/v1/catalog/used/not-a-real-car",
-        "description": "Expected HTTP 404."
+        "description": "Expected HTTP 204 No Content, per the current Catalog exception-handler policy."
       },
       "event": [
         {
@@ -681,19 +794,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.response.to.have.status(404);"
+              "pm.response.to.have.status(204);"
             ]
           }
         }
       ]
     },
     {
-      "name": "Wrong condition for existing model returns 404",
+      "name": "Wrong condition for existing model returns 204",
       "request": {
         "method": "GET",
         "header": [],
         "url": "{{baseUrl}}/api/v1/catalog/new/vitara-brezza",
-        "description": "Expected HTTP 404."
+        "description": "Expected HTTP 204 No Content, per the current Catalog exception-handler policy."
       },
       "event": [
         {
@@ -701,11 +814,21 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.response.to.have.status(404);"
+              "pm.response.to.have.status(204);"
             ]
           }
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
 }

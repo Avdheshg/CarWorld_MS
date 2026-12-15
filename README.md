@@ -11,7 +11,15 @@ docker compose up -d postgres
 mvn spring-boot:run
 ```
 
-The service listens on port `8081`. On startup it creates the table and inserts a few representative catalog entries. The seed statements are safe to rerun. Connection settings can be overridden with `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `SERVER_PORT`.
+The service listens on port `8081`. On startup it creates the table and inserts the catalog seed entries. Connection settings can be overridden with `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `SERVER_PORT`.
+
+## Identity integration
+
+Every Catalog endpoint requires a valid JWT in the `Authorization: Bearer <token>` header. The service validates the token signature and issuer locally; it does not call the Identity Service on each catalog request.
+
+Run the Identity Service on port `8082` and Catalog on `8081`. Both apps must use the exact same `IDENTITY_JWT_SECRET` and `IDENTITY_JWT_ISSUER` values. They have matching local development defaults. If you override either variable, set the same value in both applications. Create or log in a user through Identity first, then send the returned `accessToken` with Catalog requests.
+
+Requests without a token, or with an expired, malformed, incorrectly signed, or wrong-issuer token, receive `401 Unauthorized`.
 
 ## API
 
@@ -29,7 +37,8 @@ List query parameters:
 Example:
 
 ```sh
-curl 'http://localhost:8081/api/v1/catalog/new?brand=Hyundai&minPrice=5&sort=-rating&page=1&size=9'
+curl -H 'Authorization: Bearer <access-token>' \
+  'http://localhost:8081/api/v1/catalog/new?brand=Hyundai&minPrice=5&sort=-rating&page=1&size=9'
 ```
 
 The list response contains `items`, `page`, `size`, `totalItems`, and `totalPages`. Car prices retain the original CarWorld unit (lakhs). IDs are UUIDs. New-only fields such as rating and engine, and used-only fields such as travel, city, and EMI are nullable.
@@ -42,4 +51,4 @@ The list response contains `items`, `page`, `size`, `totalItems`, and `totalPage
 - `model` — vehicle representation and new/used condition
 - `schema.sql`, `data.sql` — local database initialization
 
-The current seed is intentionally small for the first incremental slice. The next migration step can import the complete existing JSON catalogs and connect the Express UI to these endpoints.
+The seed data is for local development. The next migration step can connect the Express UI to the protected Catalog API.
