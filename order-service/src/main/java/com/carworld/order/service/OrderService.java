@@ -2,6 +2,7 @@ package com.carworld.order.service;
 
 import com.carworld.order.dto.CatalogVehicle;
 import com.carworld.order.dto.CreateOrderRequest;
+import com.carworld.order.exception.OrderNotFoundException;
 import com.carworld.order.exception.VehicleNotFoundException;
 import com.carworld.order.model.Order;
 import com.carworld.order.repository.OrderRepository;
@@ -37,7 +38,7 @@ public class OrderService {
 
     public Order get(UUID userId, UUID orderId) {
         return repository.findByIdAndUserId(orderId, userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+                .orElseThrow(() -> new OrderNotFoundException("Order not found for the order id: " + orderId));
     }
 
     public Order cancel(UUID userId, UUID orderId) {

@@ -32,6 +32,17 @@ services:
     volumes:
       - order-postgres-data:/var/lib/postgresql/data
 
+  payment-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: carworld_payments
+      POSTGRES_USER: carworld_payments
+      POSTGRES_PASSWORD: carworld_payments_local
+    ports:
+      - "5435:5432"
+    volumes:
+      - payment-postgres-data:/var/lib/postgresql/data
+
   mailpit:
     image: axllent/mailpit:latest
     ports:
@@ -42,3 +53,4 @@ volumes:
   catalog-postgres-data:
   identity-postgres-data:
   order-postgres-data:
+  payment-postgres-data:

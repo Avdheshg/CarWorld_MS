@@ -28,6 +28,12 @@ Order endpoints (all require `Authorization: Bearer <access-token>`):
 
 Prices retain the Catalog Service's CarWorld unit (lakhs); the Payment Service must agree on conversion and currency handling when it charges an order.
 
+## Payment Service
+
+The hosted Checkout Payment Service is in `payment-service/` and listens on port `8084`. It uses Stripe Checkout, so CarWorld never handles card details. Start its database with `docker compose up -d payment-postgres`, then run `cd payment-service && STRIPE_SECRET_KEY=sk_test_... mvn spring-boot:run`. Set the same `IDENTITY_JWT_SECRET`, `IDENTITY_JWT_ISSUER`, and `PAYMENT_SERVICE_TOKEN` in Payment and Order Services; also configure `ORDER_BASE_URL` if needed. Set `PAYMENT_SUCCESS_URL` and `PAYMENT_CANCEL_URL` to pages in the frontend that handles the Checkout redirects.
+
+Create a Checkout Session with `POST /api/v1/payments/checkout`, an Identity access token, and `{ "orderId": "<pending-order-uuid>" }`. The response includes Stripe's hosted `checkoutUrl`; redirect the customer there. The Payment Service loads the order through Order Service using that customer's token, so clients cannot set or alter the amount. For now, creating a Checkout Session immediately marks the payment `COMPLETED` and the order `PAID`, without checking whether the customer actually paid. This is a temporary development behavior only. TODO: implement and verify Stripe webhooks before relying on payment completion, especially before production deployment. The Order Service's internal payment callback is protected with the shared `PAYMENT_SERVICE_TOKEN`.
+
 ## Identity integration
 
 Every Catalog endpoint requires a valid JWT in the `Authorization: Bearer <token>` header. The service validates the token signature and issuer locally; it does not call the Identity Service on each catalog request.

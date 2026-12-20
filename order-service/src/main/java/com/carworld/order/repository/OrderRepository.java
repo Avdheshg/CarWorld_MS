@@ -44,4 +44,11 @@ public class OrderRepository {
                 WHERE id = ? AND user_id = ? AND status = 'PENDING_PAYMENT' RETURNING *
                 """, ROW_MAPPER, id, userId).stream().findFirst();
     }
+
+    public Optional<Order> markPaid(UUID id, String paymentReference) {
+        return jdbc.query("""
+                UPDATE orders SET status = 'PAID', payment_reference = ?, updated_at = now()
+                WHERE id = ? AND status = 'PENDING_PAYMENT' RETURNING *
+                """, ROW_MAPPER, paymentReference, id).stream().findFirst();
+    }
 }
