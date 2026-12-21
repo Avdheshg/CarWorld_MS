@@ -51,19 +51,23 @@ public class IdentityService {
         } catch (DuplicateKeyException exception) {
             throw new EmailAlreadyRegisteredException();
         }
+        log.info("Identity account created: userId={}", user.id());
         return authResponse(user);
     }
 
     public AuthResponse login(String email, String password) {
         UserAccountRepository.AccountWithPassword account = users.findCredentialByEmail(normalizeEmail(email))
-                .orElseThrow(InvalidCredentialsException::new);
-        if (!passwordEncoder.matches(password, account.passwordHash())) {
+                .orElse(null);
+        if (account == null || !passwordEncoder.matches(password, account.passwordHash())) {
+            log.warn("Identity login failed: invalid credentials");
             throw new InvalidCredentialsException();
         }
+        log.info("Identity login succeeded: userId={}", account.user().id());
         return authResponse(account.user());
     }
 
     public String requestPasswordReset(String email) {
+        log.debug("Password reset requested");
         users.findByEmail(normalizeEmail(email)).ifPresent(user -> {
             byte[] randomBytes = new byte[32];
             SECURE_RANDOM.nextBytes(randomBytes);
@@ -71,9 +75,10 @@ public class IdentityService {
             users.setResetToken(user.id(), sha256(rawToken), Instant.now().plusSeconds(RESET_TOKEN_LIFETIME_SECONDS));
             try {
                 resetEmail.sendResetLink(user, rawToken);
+                log.info("Password reset email sent");
             } catch (RuntimeException mailFailure) {
                 users.clearResetToken(user.id());
-                log.warn("Password reset email delivery failed");
+                log.warn("Password reset email delivery failed ({})", mailFailure.getClass().getSimpleName());
                 // Do not expose whether an account exists or whether delivery failed.
             }
         });
@@ -88,6 +93,7 @@ public class IdentityService {
         if (updated != 1) {
             throw new InvalidResetTokenException();
         }
+        log.info("Password reset completed");
     }
 
     public UserAccount getProfile(String subject) {

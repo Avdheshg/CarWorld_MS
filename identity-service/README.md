@@ -72,3 +72,9 @@ The forgot-password email appears in the local Mailpit inbox. Copy its token int
   "passwordConfirm": "a-new-correct-password"
 }
 ```
+
+## Logging
+
+Identity logs each HTTP request's method, path, response status, and duration. Service logs record account creation, login outcomes, and password-reset outcomes. Exception handlers log expected request failures as warnings and unexpected failures with a stack trace. The request filter does not log query values, request bodies, passwords, bearer tokens, email addresses, or reset tokens.
+
+The package log level is `DEBUG`, and the console timestamp/thread/logger format matches the Catalog Service.
