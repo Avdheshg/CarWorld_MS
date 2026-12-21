@@ -2,6 +2,8 @@ package com.carworld.payment.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -11,6 +13,7 @@ import java.util.UUID;
 
 @Component
 public class StripeCheckoutClient {
+    private static final Logger log = LoggerFactory.getLogger(StripeCheckoutClient.class);
 
     private final RestClient client;
     private final String successUrl;
@@ -26,6 +29,7 @@ public class StripeCheckoutClient {
     }
 
     public Session create(UUID orderId, long amountMinor, String currency) {
+        log.info("Requesting Stripe Checkout Session for order {} in {}", orderId, currency);
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
 
         form.add("mode", "payment");
@@ -38,12 +42,21 @@ public class StripeCheckoutClient {
         form.add("line_items[0][price_data][unit_amount]", Long.toString(amountMinor));
         form.add("line_items[0][price_data][product_data][name]", "CarWorld vehicle order " + orderId);
 
-        StripeSession response = client.post().uri("/checkout/sessions")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form).retrieve().body(StripeSession.class);
+        StripeSession response;
+        try {
+            response = client.post().uri("/checkout/sessions")
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form).retrieve().body(StripeSession.class);
+        } catch (RuntimeException ex) {
+            log.error("Stripe Checkout Session request failed for order {}", orderId, ex);
+            throw ex;
+        }
 
-        if (response == null || response.id() == null || response.url() == null)
+        if (response == null || response.id() == null || response.url() == null) {
+            log.error("Stripe returned an incomplete Checkout Session for order {}", orderId);
             throw new IllegalStateException("Stripe returned an incomplete Checkout Session");
+        }
 
+        log.info("Stripe created Checkout Session {} for order {}", response.id(), orderId);
         return new Session(response.id(), response.url());
     }
 

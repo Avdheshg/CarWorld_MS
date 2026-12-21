@@ -1,6 +1,8 @@
 package com.carworld.payment.service;
 
 import com.carworld.payment.dto.OrderResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -15,6 +17,7 @@ import java.util.UUID;
 
 @Component
 public class OrderClient {
+    private static final Logger log = LoggerFactory.getLogger(OrderClient.class);
 
     private final RestClient client;
     private final String paymentServiceToken;
@@ -27,9 +30,13 @@ public class OrderClient {
 
     public OrderResponse getOrder(UUID orderId, String token) {
         try {
-            return client.get().uri("/api/v1/orders/{id}", orderId).header("Authorization", "Bearer " + token)
+            OrderResponse order = client.get().uri("/api/v1/orders/{id}", orderId).header("Authorization", "Bearer " + token)
                     .retrieve().body(OrderResponse.class);
+            log.info("Loaded order {} from Order Service with status {}", orderId,
+                    order == null ? "unknown" : order.status());
+            return order;
         } catch (HttpClientErrorException.NotFound ex) {
+            log.warn("Order Service returned not found for order {}", orderId);
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found");
         }
     }
@@ -41,7 +48,9 @@ public class OrderClient {
                             .queryParam("paymentReference", sessionId).build(orderId))
                     .header("X-Payment-Service-Token", paymentServiceToken)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken).retrieve().toBodilessEntity();
+            log.info("Order Service marked order {} as paid", orderId);
         } catch (Exception e) {
+            log.error("Order Service failed to mark order {} as paid", orderId, e);
             throw e;
         }
     }
